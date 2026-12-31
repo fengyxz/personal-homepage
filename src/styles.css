@@ -1,0 +1,510 @@
+@font-face {
+  font-family: Inter;
+  src: url('/fonts/inter.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Noto Sans SC';
+  unicode-range: U+3000-303F, U+3400-9FFF, U+FF00-FFEF;
+  src: url('/fonts/noto-sans-sc.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+/* Only the language switch needs Chinese glyphs on the English page. */
+@font-face {
+  font-family: 'Language Switch';
+  src: url('./language.woff2?inline') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+4E2D, U+6587;
+}
+:root {
+  --ink: #171717;
+  --body: #353535;
+  --muted: #626262;
+  --line: #e8e8e8;
+  --gutter: 18px;
+  --accent: #151515;
+  --ease-out: cubic-bezier(.2, .75, .25, 1);
+  font-family: Inter, 'Noto Sans SC', sans-serif;
+  font-synthesis: none;
+  color: var(--ink);
+  background: #fff;
+  scroll-behavior: smooth;
+  -webkit-font-smoothing: antialiased;
+}
+* { box-sizing: border-box }
+body, p, h1, h2, h3, ul { margin: 0; padding: 0 }
+a, button { color: inherit; text-decoration: none }
+button { font: inherit; cursor: pointer; border: 0; padding: 0; background: none }
+a:hover { color: #000 }
+a:focus-visible, button:focus-visible { outline: 2px solid; outline-offset: 5px }
+::selection { background: #e7e7e7 }
+main, footer, .top-nav__inner { width: min(936px, 88%); margin-inline: auto }
+section { scroll-margin-top: 104px }
+
+/* Feather the area behind the sticky controls, leaving the text itself sharp. */
+.top-nav { position: sticky; top: 0; z-index: 2 }
+.top-nav::before {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+  inset: 0 0 -22px;
+  background: linear-gradient(#fff 5%, #ffffffed 58%, transparent);
+  -webkit-mask-image: linear-gradient(black 69%, transparent);
+  mask-image: linear-gradient(black 69%, transparent);
+}
+.top-nav__inner, nav, footer { display: flex; align-items: center }
+footer { justify-content: space-between }
+.top-nav__inner { justify-content: center; position: relative; min-height: 82px }
+.top-nav nav { gap: 10px; font-size: 14px; color: var(--body); font-weight: 500 }
+.glass {
+  border-radius: 999px;
+  background: #fafafa;
+  box-shadow:
+    inset 0 1.5px 1px #ffffffed, inset 0 -1px 2px #00000014,
+    inset 1px 0 1px #ffffffc9, 0 0 0 1px #0000000e, 0 2px 4px #00000008, 0 6px 18px #0000000c;
+}
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .top-nav::before {
+    background: linear-gradient(#ffffff63, #ffffff21);
+    -webkit-backdrop-filter: blur(7px);
+    backdrop-filter: blur(7px);
+  }
+  .glass {
+    background: linear-gradient(150deg, #ffffff65, #ffffff18 48%, #ffffff3b);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+  }
+}
+.nav-sections {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  width: 324px;
+  padding: 4px;
+}
+.nav-sections::before {
+  content: '';
+  position: absolute;
+  inset: 4px auto 4px 4px;
+  width: calc((100% - 8px) / 3);
+  border-radius: inherit;
+  background: linear-gradient(160deg, #ffffffab, #0000000c 90%);
+  box-shadow: inset 0 1px 1px white, inset 0 -1px 1.5px #00000014, 0 1px 5px #0000001a;
+}
+.nav-sections[data-current="education"]::before { transform: translateX(100%) }
+.nav-sections[data-current="experience"]::before { transform: translateX(200%) }
+.nav-sections a { display: grid; place-items: center; height: 38px; border-radius: inherit; position: relative }
+.nav-sections a[aria-current] { color: var(--accent); font-weight: 620 }
+.top-nav button { font-family: Inter, 'Language Switch', sans-serif; width: 50px; height: 46px; font-size: 13px; font-weight: 560 }
+.top-nav :is(button, .nav-sections a):focus-visible { outline-offset: 0; outline-color: var(--accent) }
+
+.profile {
+  scroll-margin-top: 128px;
+  display: grid;
+  grid-template-columns: 212px minmax(0, 1fr);
+  grid-template-areas: 'portrait identity' 'portrait bio' 'social bio';
+  grid-template-rows: auto auto 1fr;
+  gap: 13px 48px;
+  margin: 38px 0 46px;
+}
+.portrait-frame { grid-area: portrait; align-self: start; perspective: 740px }
+.portrait { border-radius: 18px; box-shadow: 0 4px 14px #0000000f; display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; object-position: center 30%; pointer-events: none }
+.social { grid-area: social; align-self: start; gap: 24px; justify-content: center; font-size: 14px; font-weight: 500 }
+.identity { grid-area: identity }
+h1 { margin: -5px 0 0; font-size: 38px; line-height: 1.23; font-weight: 610; letter-spacing: -.045em }
+.bio { font-size: 16px; line-height: 1.85; color: var(--body) }
+.bio { grid-area: bio }
+.bio p { text-wrap: pretty }
+.bio p + p { margin-top: 13px }
+:lang(en) .bio { line-height: 1.65; letter-spacing: -.012em }
+.history { margin-top: 42px }
+.history h2 { font-size: 21px; font-weight: 580; line-height: 1.4; letter-spacing: -.015em; padding-bottom: 13px; border-bottom: 1px solid #c7c7c7 }
+.history li {
+  list-style: none;
+  display: grid;
+  grid-template-columns: 44px minmax(229px, 1fr) minmax(237px, 1.05fr) 170px 142px;
+  grid-template-areas: 'logo name program status dates';
+  align-items: center;
+  gap: 12px;
+  padding: 16px var(--gutter);
+  line-height: 1.55;
+}
+.history li + li { border-top: 1px solid var(--line) }
+.history h3 { grid-area: name; font-size: 16px; font-weight: 550; letter-spacing: -.016em }
+.history p { grid-area: program; font-size: 15px; color: var(--body) }
+.status, .period { font-size: 14px; color: var(--muted) }
+.status {
+  grid-area: status;
+  justify-self: start;
+  font-size: 12.5px;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding-block: 3px;
+  margin-inline-start: 10px;
+  white-space: nowrap;
+}
+.status svg { width: 13px; height: 13px; flex: none }
+.status[data-kind="incoming"] { color: #595288 }
+.status[data-kind="distinction"] { color: #805716 }
+.status[data-kind="quit"] { color: var(--muted) }
+.status[data-kind="graduate"] { color: #883e54 }
+.period { grid-area: dates; text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap }
+.period small { font-size: 12px }
+
+.logo {
+  grid-area: logo;
+  width: 44px;
+  height: 44px;
+  padding: 1px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  flex: none;
+}
+.logo > span, .job-glow > span { display: block; width: 86%; aspect-ratio: 1; overflow: hidden }
+.logo img, .job-glow img { display: block; width: 100%; height: 100%; object-fit: contain }
+.logo--wechat > span { width: 68% }
+/* Expose just the symbol within the original horizontal logos. */
+.logo--bytedance > span { width: 59%; aspect-ratio: 2852 / 2798 }
+.logo--ant-international > span { width: 73%; aspect-ratio: 54 / 48 }
+.logo--bytedance img, .logo--ant-international img { width: auto }
+.logo--cityu > span { width: 80%; aspect-ratio: 186 / 112; clip-path: polygon(0 0, 100% 0, 100% 100%, 75% 100%, 0 76%) }
+.logo--cityu img { width: 141%; height: auto; margin-left: -41% }
+
+.job-tabs {
+  position: relative;
+  --position: 12.5%;
+  margin-top: 8px;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  --track: #a2a2a2;
+}
+.job-tabs::before, .job-tabs::after {
+  position: absolute;
+  content: '';
+  pointer-events: none;
+}
+/* The newest position is on the left. */
+.job-tabs::before {
+  inset: auto 1px 9px 1px;
+  height: 1px;
+  background: var(--track);
+}
+.job-tabs::after {
+  left: 2px;
+  bottom: 6px;
+  width: 6px;
+  height: 6px;
+  border-left: 1px solid var(--ink);
+  border-bottom: 1px solid #c7c7c7;
+  transform: rotate(45deg);
+}
+.job-tabs button {
+  display: grid;
+  grid-template-rows: auto 1fr auto auto;
+  -webkit-tap-highlight-color: transparent;
+  justify-items: center;
+  align-items: center;
+  position: relative;
+  padding: 26px 0 0;
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.4;
+  font-weight: 500;
+}
+.job-tabs .logo { grid-area: auto }
+.job-name { margin: 10px 0 4px; text-wrap: balance }
+.job-period {
+  font-size: 13px;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+  margin-bottom: 22px;
+  white-space: nowrap;
+}
+.timeline-point {
+  position: relative;
+  box-sizing: border-box;
+  width: 10px;
+  height: 10px;
+  margin: 4px 0 5px;
+  border: 1.5px solid var(--track);
+  border-radius: 50%;
+  background: white;
+  box-shadow: 0 0 0 3px white;
+}
+.job-tabs button[aria-selected="true"] { color: var(--ink) }
+.job-tabs button[aria-selected="true"] .job-name { font-weight: 620 }
+.timeline-marker {
+  position: absolute;
+  pointer-events: none;
+  bottom: 5px;
+  left: var(--position);
+  transform: translateX(-50%);
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--ink);
+  box-shadow: 0 0 0 3px white, 0 0 0 4px var(--ink);
+}
+.job-tabs[data-selected="1"] { --position: 37.5% }
+.job-tabs[data-selected="2"] { --position: 62.5% }
+.job-tabs[data-selected="3"] { --position: 87.5% }
+.job-lens {
+  position: absolute;
+  pointer-events: none;
+  inset: 8px auto 27px var(--position);
+  transform: translateX(-50%);
+  width: min(190px, calc(25% - 10px));
+  border-radius: 24px;
+  overflow: hidden;
+}
+/* Clip a second copy of the symbol before blurring, keeping wordmarks out of the tint. */
+.job-glow {
+  position: absolute;
+  pointer-events: none;
+  display: grid;
+  place-items: center;
+  width: 220px;
+  height: 220px;
+  top: 30%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  filter: blur(24px);
+  opacity: .22;
+}
+.job-row.glass { overflow: hidden }
+.job-row .job-glow { left: 48px; top: 36px; opacity: .16 }
+.job-row button, .job-row > div { position: relative }
+.job-row button:focus-visible { outline-offset: -2px }
+@keyframes reveal-glow {
+  from { opacity: 0; transform: translate(-50%, -50%) scale(.78) }
+}
+.job-panel { padding: 23px var(--gutter) 0; min-height: 120px }
+.job-panel:focus-visible { outline: 1px solid var(--muted); outline-offset: 6px }
+.job-panel p { max-width: 80ch; line-height: 1.75; margin-top: 9px; text-wrap: pretty }
+.job-list { margin: 20px var(--gutter) 0; padding-left: 20px }
+.job-row { position: relative; border-radius: 19px }
+.job-row + .job-row { margin-top: 8px }
+.job-row:not(:last-child)::before {
+  content: '';
+  position: absolute;
+  left: -19px;
+  top: 36px;
+  height: calc(100% + 8px);
+  width: 1px;
+  background: #c5c5c5;
+}
+.job-row::after {
+  content: '';
+  position: absolute;
+  top: 32px;
+  left: -23px;
+  width: 7px;
+  height: 7px;
+  background: white;
+  border: 1px solid #a1a1a1;
+  border-radius: 50%;
+  box-shadow: 0 0 0 3px white;
+}
+.job-row.glass::after { border-color: var(--accent); background: var(--accent); box-shadow: 0 0 0 3px white, 0 0 0 4px var(--accent) }
+.job-row button {
+  display: grid;
+  width: 100%;
+  padding: 0 14px;
+  min-height: 72px;
+  grid-template-columns: auto 1fr 14px;
+  grid-template-areas: 'logo team toggle' 'logo dates toggle';
+  gap: 3px 11px;
+  text-align: left;
+  align-content: center;
+  border-radius: inherit;
+}
+.job-row .logo { align-self: center }
+.job-row .job-name { grid-area: team; margin: 0; font-size: 15px; font-weight: 580 }
+.job-row .job-period { grid-area: dates; margin: 0; color: var(--muted) }
+.job-row button::after {
+  content: '';
+  grid-area: toggle;
+  place-self: center;
+  width: 7px;
+  height: 7px;
+  border: solid var(--muted);
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(45deg);
+}
+.job-row button[aria-expanded="true"]::after { transform: rotate(225deg) }
+.job-row > div { margin: 0 15px; padding: 12px 0 16px; border-top: 1px solid #0000001a }
+.job-row h3 { line-height: 1.55; text-wrap: pretty }
+.job-row p { margin-top: 6px; line-height: 1.7 }
+.job-row p:lang(zh) { text-wrap: balance }
+footer { padding: 23px 0 36px; margin-top: 36px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px }
+
+/* Keep the resting layout still. Movement follows reading or a deliberate interaction. */
+.social a, footer a { position: relative }
+.social a::after, footer a::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 -4px;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: right;
+}
+a:is(:hover, :focus-visible)::after { transform: scaleX(1); transform-origin: left }
+
+@keyframes arrive {
+  from { opacity: 0; transform: translateY(8px) }
+}
+@keyframes change-job {
+  from { opacity: .2; transform: translateX(var(--entry-offset)) }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .job-glow { animation: reveal-glow 340ms var(--ease-out) }
+  .job-row button::after { transition: transform 220ms var(--ease-out) }
+  .job-row > div:not([hidden]) { animation: arrive 220ms var(--ease-out) }
+  .portrait-frame, .identity, .social, .bio p { animation: arrive 260ms var(--ease-out) backwards }
+  .bio p:nth-child(2) { animation-delay: 25ms }
+  .bio p:nth-child(3) { animation-delay: 50ms }
+  .bio p:nth-child(4) { animation-delay: 75ms }
+  .portrait { transition: transform 410ms var(--ease-out), box-shadow 410ms var(--ease-out) }
+  a::after, .top-nav button, .social a span, footer a span { transition: transform 230ms var(--ease-out) }
+  .social a span, footer a span { display: inline-block }
+  .social a:is(:hover, :focus-visible) span { transform: translate(2px, -2px) }
+  footer a:is(:hover, :focus-visible) span { transform: translateY(-3px) }
+  .top-nav button:active { transform: scale(.94) }
+  ::view-transition-group(root),
+  ::view-transition-old(root),
+  ::view-transition-new(root) { animation-duration: 180ms }
+  .nav-sections::before { transition: transform 300ms cubic-bezier(.22, .78, .22, 1) }
+  .nav-sections a { transition: color 160ms, font-weight 200ms }
+  .logo { transition: transform 280ms var(--ease-out) }
+  .job-tabs button { transition: color 160ms }
+  .job-tabs [aria-selected="true"] .logo { transform: translateY(-3px) scale(1.07) }
+  .job-tabs button:active .logo { transform: scale(.96) }
+  .job-lens, .timeline-marker { transition: left 340ms cubic-bezier(.22, .85, .3, 1) }
+  .job-panel[data-direction="1"] { --entry-offset: 12px }
+  .job-panel[data-direction="-1"] { --entry-offset: -12px }
+  .job-panel:not([hidden], [data-direction="0"]) { animation: change-job 260ms var(--ease-out) }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .portrait-frame:hover .portrait {
+    transform: rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg)) scale(1.025);
+    box-shadow: 0 9px 22px #00000020;
+    transition-duration: 160ms;
+  }
+  .nav-sections a:not([aria-current]):hover { color: var(--accent) }
+  .top-nav button:hover { color: var(--accent) }
+  .history li { transition: background-color 220ms }
+  .history li:hover { background-color: #f8f8f8 }
+  .history li:hover .logo { transform: scale(1.08) }
+}
+
+@media (max-width: 900px) {
+  .profile { grid-template-columns: 185px minmax(0, 1fr); column-gap: 34px }
+}
+@media (max-width: 1030px) {
+  .history li {
+    grid-template-columns: 46px 1fr auto;
+    grid-template-areas: 'logo name dates' 'logo program status';
+    gap: 4px 15px;
+  }
+  .status { justify-self: end; margin-inline-start: 0 }
+  .history li p { color: var(--muted) }
+  .job-tabs button { font-size: 14px }
+}
+@media (max-width: 810px) {
+  .job-tabs button { font-size: 13px }
+  .job-period { font-size: 12px }
+}
+@media (max-width: 760px) {
+  :root { --gutter: 14px }
+  .top-nav__inner { min-height: 70px }
+  .top-nav nav { gap: 8px; font-size: 13px }
+  .nav-sections { width: 288px }
+  .top-nav button { width: 46px }
+  .portrait { border-radius: 14px }
+  .job-lens { border-radius: 18px }
+  .profile {
+    grid-template-columns: 115px 1fr;
+    grid-template-areas: 'portrait identity' 'portrait social' 'bio bio';
+    grid-template-rows: 1fr 1fr auto;
+    gap: 0 28px;
+    margin: 32px 0;
+  }
+  .bio { margin-top: 22px }
+  .social { justify-content: flex-start; margin-top: 15px; gap: 17px; font-size: 13px }
+  .identity { align-self: end }
+  h1 { font-size: 30px }
+  .bio { font-size: 15px }
+  .history { margin-top: 32px }
+  .history h2 { font-size: 19px; padding-bottom: 10px }
+  .history h3 { font-size: 15px }
+  .history p { font-size: 14px }
+  .period { font-size: 13px }
+}
+/* On narrow screens, keep the static timeline readable until hydration. */
+@media (max-width: 680px) {
+  .job-tabs button { overflow-wrap: anywhere }
+  .job-tabs .job-period { white-space: normal }
+}
+@media (max-width: 540px) {
+  :root { --gutter: 12px }
+  .top-nav__inner { width: 92% }
+  .top-nav nav { font-size: 12.5px }
+  .nav-sections { width: 272px }
+  .profile { grid-template-columns: 30% minmax(0, 1fr); gap: 0 21px }
+  h1 { margin: 0; font-size: clamp(24px, 6.9vw, 32px) }
+  .social { margin-top: 12px }
+  .history li {
+    grid-template-columns: 38px max-content minmax(0, 1fr);
+    grid-template-areas: 'logo name name' 'logo program program' 'logo dates status';
+    gap: 4px 12px;
+  }
+  .logo { width: 38px; height: 38px }
+  .history li .period { text-align: left }
+  .status { font-size: 12px; gap: 4px }
+  .history h3 { font-size: 14px }
+  .history p { font-size: 13px }
+  .period { font-size: 12px }
+  footer { font-size: 12px }
+}
+
+@media (max-width: 435px) {
+  .top-nav nav { width: 100% }
+  .nav-sections { flex: 1; min-width: 0 }
+}
+@media (max-width: 400px) {
+  .history li {
+    grid-template-columns: 38px 1fr max-content;
+    grid-template-areas: 'logo name name' 'logo program program' 'dates dates status';
+    row-gap: 6px;
+  }
+}
+@media (max-width: 380px) {
+  :root { --gutter: 9px }
+  .top-nav nav { font-size: 12px; gap: 6px }
+  .top-nav button { width: 44px }
+  .social { gap: 10px; font-size: 12px }
+  .history li { column-gap: 8px }
+  .status { font-size: 11.5px; line-height: 1.35 }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root { scroll-behavior: auto }
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .job-glow { display: none }
+  .glass, .top-nav::before {
+    background: #f8f8f8;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .top-nav::before { bottom: 0; -webkit-mask-image: none; mask-image: none; background: white }
+  .nav-sections::before, .job-lens { background: #ededed; outline: 1px solid #737373 }
+}
